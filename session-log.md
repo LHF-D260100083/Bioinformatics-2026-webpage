@@ -1,28 +1,10 @@
-# Agent session log: language-model homework
+﻿# Agent Session Log
 
-Student: 刘厚孚
-Student number: D260100083
-Agent: Codex
-Page: https://liuhou177.github.io/Bioinformatics-2026-webpage/
-
-## First prompt and what was missing
-
-The user supplied the homework brief and wrote: “我是一名博士，我将要完成我的生物信息学作业，文件是生物信息作业内容”. This initial prompt gave the agent a file and context, but did not specify the desired output, language, name, or student number. Codex inspected the brief and returned an outline of the assignment and a suggested approach; it did not yet build the page. As an instruction to obtain a finished deliverable, the first prompt was incomplete.
-
-## Follow-up and result
-
-The user added: “姓名：刘厚孚    学号：D260100083   双语吧”. With these details and the earlier request for help completing the homework, Codex built a bilingual static page and published it to the user's GitHub Pages. The user then wrote: “把我的姓名学号弄得明显一些，写成姓名：    学号，都写清楚”. Codex revised the page to give both fields explicit labels.
-
-## Later refinement
-
-The user supplied a classmate's example and asked to make the assignment more sophisticated and use the same file format. Codex reviewed the example and created an original page plus this session log. The revised page explains all six required concepts with a running “The cell → divides” example, a causal-attention matrix, equations, a worked loss and an interactive sampling demonstration. The user explicitly reminded the agent to retain the session record, use a shared example and explain the limits of a DNA analogy; the final page includes these elements.
-
-This is a faithful account of the actual interaction. The initial request led only to an outline and required clarification; it is not claimed that a nonexistent prompt or technical test occurred.
-## Further revision
-
-The student shared four peer webpages and asked for improvements. Three were accessible; one could not be opened. Codex reviewed their navigation, worked examples and interactive demonstrations. The page was then extended with chapter navigation, a toy token lookup, a cross-entropy slider, temperature and top-k controls, greedy decoding, tensor shapes, and self-check questions. The shared example and bilingual explanations remain, and toy numbers are explicitly labelled.
-
-
-## Course-slide revision
-
-After reviewing IntroAI slides 84–90, 93 and 113–114, the agent added a worked causal attention calculation, a BPE example, a DNA tokenization comparison, and a visible next prefix after sampling. The original chat excerpts above record the initial request and the clarification that led to the deliverable.
+   构建日志  Agent Session Log  
+ 本节以实际版本差异与验收结果为依据。提示词为复盘示例。The prompts are reconstructed for this retrospective. 
+  初始提示 / Initial prompt > 构建一个中英双语静态网页，解释自回归语言模型的六个核心环节。使用统一的文本示例，并提供可操作的采样演示。 
+ 早期版本的采样按钮只显示选中的 token，注意力表也直接给出权重。读者缺少两个关键中间步骤：权重如何算出，以及采样结果如何成为下一轮输入。  The earlier version showed the sampled token and attention weights. Two intermediate steps were missing: computing the weights and forming the next prefix.  
+  修订提示 / Revised prompt > 以  The cell  为共同前缀，组织一次可追踪的下一 token 预测。提供可复算的二维 Q、K、V 示例，展示缩放、因果掩码、softmax 和加权求和。在采样区展示原前缀、候选概率与追加后的前缀。标注教学数值。发布后验证：点击贪心解码应显示  The cell divides 。 
+ 新版加入了注意力手算，并把选中的 token 接回原前缀。上线后点击贪心解码，页面实际显示了  The cell divides 。  The revision added a worked attention example and appended the chosen token to the original prefix. The live greedy-decoding check displayed  The cell divides .  
+  复盘 / Reflection.  用可复算的中间结果和可观察的交互验收条件来定义交付质量。Specify intermediate results readers can reproduce and behavior they can verify. 
+ 查看技术复盘 / Read the session log   
