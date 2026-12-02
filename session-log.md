@@ -22,3 +22,7 @@ This is a faithful account of the actual interaction. The initial request led on
 
 The student shared four peer webpages and asked for improvements. Three were accessible; one could not be opened. Codex reviewed their navigation, worked examples and interactive demonstrations. The page was then extended with chapter navigation, a toy token lookup, a cross-entropy slider, temperature and top-k controls, greedy decoding, tensor shapes, and self-check questions. The shared example and bilingual explanations remain, and toy numbers are explicitly labelled.
 
+
+## Course-slide revision
+
+After reviewing IntroAI slides 84–90, 93 and 113–114, the agent added a worked causal attention calculation, a BPE example, a DNA tokenization comparison, and a visible next prefix after sampling. The original chat excerpts above record the initial request and the clarification that led to the deliverable.
