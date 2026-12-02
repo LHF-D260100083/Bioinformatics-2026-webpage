@@ -1,20 +1,20 @@
-﻿# Agent session log: language-model homework
+# Agent session log: language-model homework
 
 Student: 刘厚孚
 Student number: D260100083
 Agent: Codex
 Page: https://liuhou177.github.io/Bioinformatics-2026-webpage/
 
-## Initial request and result
+## First prompt and what was missing
 
-The user supplied the homework brief and asked for help with a bioinformatics assignment. The brief asked for a single deployed static page covering tokenisation, embeddings, attention, feed-forward blocks, the training objective and sampling, with the student's name and number visible, and a record of the agent session. The user subsequently supplied the name and number and requested a bilingual page. Codex created an initial page and deployed it to GitHub Pages after the user signed in.
+The user supplied the homework brief and wrote: “我是一名博士，我将要完成我的生物信息学作业，文件是生物信息作业内容”. This initial prompt gave the agent a file and context, but did not specify the desired output, language, name, or student number. Codex inspected the brief and returned an outline of the assignment and a suggested approach; it did not yet build the page. As an instruction to obtain a finished deliverable, the first prompt was incomplete.
 
-## Feedback and revision
+## Follow-up and result
 
-The user asked: “把我的姓名学号弄得明显一些，写成姓名：    学号，都写清楚”. The original page showed the values together without explicit labels. Codex changed them to “姓名：刘厚孚” and “学号：D260100083”, then updated GitHub Pages.
+The user added: “姓名：刘厚孚    学号：D260100083   双语吧”. With these details and the earlier request for help completing the homework, Codex built a bilingual static page and published it to the user's GitHub Pages. The user then wrote: “把我的姓名学号弄得明显一些，写成姓名：    学号，都写清楚”. Codex revised the page to give both fields explicit labels.
 
-The user later supplied a classmate's two-file submission and asked for a more sophisticated assignment in the same form. Codex examined its HTML page and session log, then rebuilt the original page in Chinese and English. The revision adds a causal-attention matrix, equations, a worked loss example, an interactive temperature and sampling demonstration with a static default, and references. Numerical examples are marked as illustrative. The package contains index.html and this log.
+## Later refinement
 
-## Session-record note
+The user supplied a classmate's example and asked to make the assignment more sophisticated and use the same file format. Codex reviewed the example and created an original page plus this session log. The revised page explains all six required concepts with a running “The cell → divides” example, a causal-attention matrix, equations, a worked loss and an interactive sampling demonstration. The user explicitly reminded the agent to retain the session record, use a shared example and explain the limits of a DNA analogy; the final page includes these elements.
 
-The earlier page stated that a first prompt was “Make a page about AI.” That prompt does not appear in the actual conversation. It has been removed; no failed prompt is invented here. The name-label correction above is a real user-requested revision, but it is not represented as a failed prompt.
+This is a faithful account of the actual interaction. The initial request led only to an outline and required clarification; it is not claimed that a nonexistent prompt or technical test occurred.
