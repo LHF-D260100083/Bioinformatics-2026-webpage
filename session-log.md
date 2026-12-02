@@ -1,29 +1,39 @@
-﻿构建日志 Agent Session Log
-以下提示词为技术复盘示例，交付差异和上线检查来自实际版本。The prompts are reconstructed. The version differences and live check are based on the project.
+﻿# 我怎样和 AI 一起改这页 Agent Session Log
+
+
+根据实际版本的修改过程整理成对话。Dialogue reconstructed from the project revisions.
 
 
 
-## 第 1 轮 · 以模块覆盖为验收条件 / Coverage-based prompt
+## 我 · 第一次提要求 / Me · First prompt
 
-> 设计一个自回归 Transformer 交互实验页。串联 token 化、嵌入、因果注意力、前馈变换、下一 token 损失与解码。用注意力矩阵呈现位置间的依赖，并允许调整温度与候选截断范围。
+我想用 “The cell” 这半句话讲清楚语言模型是怎么接着往下写的。注意力可以放个表，最后加一个采样按钮，让读者自己试试。
 
-
-失效点 提示规定了展示内容，却没有规定模块间如何传递状态。早期版本给出了注意力权重和采样结果，但读者无法从 Q/K/V 复算权重，也无法从输出看出下一轮解码使用的上下文。
-
-The early version displayed attention weights and sampled tokens, but omitted the derivation of the weights and the resulting decoder prefix.
+Could we use “The cell” to show how a language model continues a sentence? An attention table and a sampling button would give readers something to explore.
 
 
 
-## 第 2 轮 · 以计算约束与状态转换为验收条件 / Invariants and state transitions
+## AI · 初版 / AI · First draft
 
-> 以 The cell 为统一输入。先给出可复算的 Q/K/V，按“点积 → 按键维度缩放 → 屏蔽未来位置 → 对有效位置归一化 → 对 V 加权”展开。解码按“logits → 温度缩放 → top-k 截断 → 概率归一化 → 选中 token → 更新前缀”呈现。验收时，未来位置的注意力权重应为零，有效权重之和应为 1。贪心解码应将 The cell 更新为 The cell divides。
+我做了一张注意力表，展示 cell 分给两个位置的权重。采样按钮会从候选里挑一个 token，比如 divides。
 
-
-交付证据 注意力算例给出约 0.30 和 0.70 的有效权重，目标位置被屏蔽。线上点击贪心解码后，页面显示了 The cell divides 作为下一轮前缀。
-
-The worked example yields weights of approximately 0.30 and 0.70 over visible positions. The live greedy-decoding check returned The cell divides as the next prefix.
+The attention table shows the two weights for cell. The sampling button picks a token, such as divides.
 
 
-复盘 / Reflection. 把中间量、数学约束和可观察的输出一起写进验收条件，就能定位每一步的偏差。Specify intermediate values, mathematical invariants and observable output so each step can be checked independently.
+
+## 我 · 试用后追问 / Me · After trying it
+
+我点完只看到一个 “divides”，然后呢？能不能直接让我看到模型下一轮拿到的是 “The cell divides”？还有，表里为什么是 30% 和 70%？给我一组能跟着算的 Q、K、V，顺便指出哪一格因为是未来位置被遮住了。
+
+After I click, I only see “divides.” Can you show the full text that the model would read next? And where do 30% and 70% come from? Give me Q, K and V values I can work through, and show which future position is masked.
+
+
+
+## AI · 修改后 / AI · Revised version
+
+我加了一个二维算例，从点积和缩放算到 softmax，再用权重对 V 加权。采样结果下方会显示拼好的下一轮前缀。上线后点击贪心解码，页面显示了 The cell divides。
+
+I added a two-dimensional example that goes from dot products and scaling to softmax and the weighted sum of V. The demo now shows the resulting prefix. In the live check, greedy decoding displayed The cell divides.
+
 
 
