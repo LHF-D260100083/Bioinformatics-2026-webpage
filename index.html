@@ -10,7 +10,10 @@
 .block-flow>div{background:#fff;color:#172528;border:1px solid #c8e0de;border-radius:.7rem;padding:.8rem}
 @media(max-width:800px){.block-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){.block-flow{grid-template-columns:1fr}}
-</style><style>.arc-scroll{overflow-x:auto}.arc-stage{min-width:470px}.arc-stage canvas{display:block;width:100%;height:155px}.arc-stage #arc-tokens{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;text-align:center}.arc-stage .mini-controls button{padding:6px 3px;margin:0}.arc-stage .arc-masked{background:#eef0f1;color:#53636c;border-style:dashed}</style></head><body><header><div class="wrap"><div class="top"><div class="brand">语言模型导论 · COURSEWORK</div><a href="#sources">参考资料 / References</a></div><div class="hero"><div><div class="eyebrow">A BILINGUAL GUIDE TO TRANSFORMERS</div><h1>语言模型如何工作<br><em>How language models work</em></h1><p>给定一段文字，语言模型怎样预测并选出下一个 token？以 “The cell” 为例，依次理解分词、嵌入、注意力、前馈模块、训练目标和采样。<br><span lang="en">Follow “The cell” through tokenisation, embeddings, attention, the feed-forward block, the training objective and sampling.</span></p></div><div class="identity"><div class="label">STUDENT INFORMATION</div><p>姓名：刘厚孚</p><p>学号：D260100083</p><small>Bioinformatics homework · 生物信息学作业</small></div></div></div></header><div class="pipeline"><div class="wrap flow"><span>文本 Text</span><i>→</i><span>分词 Tokens</span><i>→</i><span>向量 Embeddings</span><i>→</i><span>Transformer</span><i>→</i><span>概率 Probabilities</span><i>→</i><span>采样 Sampling</span></div></div><nav class="chapter-nav" aria-label="章节导航"><div class="wrap"><a href="#quick-lab">实验台 Lab</a><a href="#tokens">分词 Tokens</a><a href="#embedding">嵌入 Embeddings</a><a href="#attention">注意力 Attention</a><a href="#ffn">前馈 FFN</a><a href="#training">训练 Training</a><a href="#sampling">采样 Sampling</a><a href="#shapes">流程 Shapes</a><a href="#quiz">自测 Quiz</a></div></nav><main class="wrap"><section class="section" id="quick-lab" aria-labelledby="quick-title">
+</style><style>.arc-scroll{overflow-x:auto}.arc-stage{min-width:470px}.arc-stage canvas{display:block;width:100%;height:155px}.arc-stage #arc-tokens{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;text-align:center}.arc-stage .mini-controls button{padding:6px 3px;margin:0}.arc-stage .arc-masked{background:#eef0f1;color:#53636c;border-style:dashed}</style></head><body><header><div class="wrap"><div class="top"><div class="brand">语言模型导论 · COURSEWORK</div><a href="#sources">参考资料 / References</a></div><div class="hero"><div><div class="eyebrow">A BILINGUAL GUIDE TO TRANSFORMERS</div><h1>语言模型如何工作<br><em>How language models work</em></h1><p>给定一段文字，语言模型怎样预测并选出下一个 token？以 “The cell” 为例，依次理解分词、嵌入、注意力、前馈模块、训练目标和采样。<br><span lang="en">Follow “The cell” through tokenisation, embeddings, attention, the feed-forward block, the training objective and sampling.</span></p></div><div class="identity"><div class="label">STUDENT INFORMATION</div><p>姓名：刘厚孚</p><p>学号：D260100083</p><small>Bioinformatics homework · 生物信息学作业</small></div></div></div></header><div class="pipeline"><div class="wrap flow"><span>文本 Text</span><i>→</i><span>分词 Tokens</span><i>→</i><span>向量 Embeddings</span><i>→</i><span>Transformer</span><i>→</i><span>概率 Probabilities</span><i>→</i><span>采样 Sampling</span></div></div><nav class="chapter-nav" aria-label="章节导航"><div class="wrap"><a href="#quick-lab">实验台 Lab</a><a href="#tokens">分词 Tokens</a><a href="#embedding">嵌入 Embeddings</a><a href="#attention">注意力 Attention</a><a href="#ffn">前馈 FFN</a><a href="#training">训练 Training</a><a href="#sampling">采样 Sampling</a><a href="#shapes">流程 Shapes</a><a href="#quiz">自测 Quiz</a></div></nav><main class="wrap"><nav class="example" aria-label="学习路径 / Learning path">
+<h2>跟着一个例子走 / Follow one example</h2>
+<p><a href="#tokens">① 文字怎么变成向量？ / Input to vectors</a> · <a href="#attention">② 模型怎样整合上下文？ / Build context</a> · <a href="#training">③ 模型怎么学、怎么续写？ / Learn and generate</a></p>
+</nav><section class="section" id="quick-lab" aria-labelledby="quick-title">
 <div><h2 id="quick-title">亲手走一遍下一 token 预测 <span>Next-token lab</span></h2>
 <p>先点一个 token 看编号和向量，再观察注意力。最后调温度并抽样，看选中的 token 如何接到句尾。</p>
 <p class="en">Inspect a token and its attention weights, then adjust the temperature and sample a continuation.</p>
@@ -32,13 +35,24 @@
 <p class="note">每次从 The cell 开始，用固定示意 logits 抽取一次。Each draw uses the same toy prefix and logits.</p>
 <a href="#sampling">比较温度与 Top-k / Compare temperature and Top-k</a></div>
 </div></div></section><div class="lead"><h2>One model,<br>six ideas.</h2><p>模型根据已有上下文预测下一个 token。训练时，它利用真实的下一个 token 调整参数；生成时，它使用学到的参数给出概率，再选择一个 token 并重复。<br><br>During training, the model learns from known next tokens. During generation, it uses those learned parameters to predict and select the next token.</p></div>
-<section class="section" id="tokens"><div class="number">01</div><div><h2>分词 <span>Tokenisation</span></h2><p>分词器把文本转换成词表中的 token，再映射为整数 ID。一个 token 可能是完整单词、词的一部分、标点或空格；不同分词器的切分结果不同。</p><p class="en">A tokenizer turns text into vocabulary items and maps them to integer IDs. A token can be a word, a subword, punctuation or whitespace.</p><div class="example"><b>示意 / Illustration</b><br>“The cell divides” → <span class="tag">The</span><span class="tag"> cell</span><span class="tag"> divides</span><p class="note">仅为示意；实际切分取决于分词器。Illustrative split; actual tokenizers differ.</p></div><p><b>BPE 小例子 / Mini BPE example.</b> 若微型语料是 cell、cell、cells，字符对 c + e 出现三次。选它作为并列最高频的一对进行合并后，cell 变成 [ce, l, l]。真实分词器会继续学习合并规则。</p><p class="en">In the toy corpus cell, cell, cells, c + e occurs three times. Choosing it among the tied most frequent pairs changes cell to [ce, l, l]. Real tokenizers learn a longer merge list.</p><div class="demo mini-controls"><b>点击 token 查看示意 ID / Select a token</b><p class="note">以下编号和向量均为教学示意，并非真实分词器输出。IDs and vectors are invented for this exercise.</p><button type="button" data-token="0" aria-pressed="true">The</button><button type="button" data-token="1" aria-pressed="false">␠cell</button><div class="mini-readout" id="token-detail" aria-live="polite">The → ID 17 → [0.20, −0.10, 0.30]</div><p class="note">␠ 表示前导空格。A preceding space is shown as ␠.</p></div><div class="demo" id="token-sandbox"><h3>换一段文字试试 <span lang="en">Try a different input</span></h3>
+<section class="section" id="tokens"><div class="number">01</div><div><h2>分词 <span>Tokenisation</span></h2><p>分词器把文本转换成词表中的 token，再映射为整数 ID。一个 token 可能是完整单词、词的一部分、标点或空格；不同分词器的切分结果不同。</p><p class="en">A tokenizer turns text into vocabulary items and maps them to integer IDs. A token can be a word, a subword, punctuation or whitespace.</p><div class="example"><b>示意 / Illustration</b><br>“The cell divides” → <span class="tag">The</span><span class="tag"> cell</span><span class="tag"> divides</span><p class="note">仅为示意；实际切分取决于分词器。Illustrative split; actual tokenizers differ.</p></div><p><b>BPE 小例子 / Mini BPE example.</b> 若微型语料是 cell、cell、cells，字符对 c + e 出现三次。选它作为并列最高频的一对进行合并后，cell 变成 [ce, l, l]。真实分词器会继续学习合并规则。</p><p class="en">In the toy corpus cell, cell, cells, c + e occurs three times. Choosing it among the tied most frequent pairs changes cell to [ce, l, l]. Real tokenizers learn a longer merge list.</p><div class="demo mini-controls"><b>点击 token 查看示意 ID / Select a token</b><p class="note">以下编号和向量均为教学示意，并非真实分词器输出。IDs and vectors are invented for this exercise.</p><button type="button" data-token="0" aria-pressed="true">The</button><button type="button" data-token="1" aria-pressed="false">␠cell</button><div class="mini-readout" id="token-detail" aria-live="polite">The → ID 17 → [0.20, −0.10, 0.30]</div><p class="note">␠ 表示前导空格。A preceding space is shown as ␠.</p></div><div class="demo" id="bpe-steps">
+<h3>逐步合并子词 / Build a token with BPE</h3>
+<p>微型语料 / Toy corpus: <code>cell × 2, cells × 1</code>。每一步选一对最高频的相邻符号。并列时，从左到右选择首个遇到的符号对。<br><span lang="en">Merge a most frequent adjacent pair at each step. Break ties by first occurrence in corpus order.</span></p>
+<p id="bpe-state" role="status"><code>c · e · l · l</code> × 2 ｜ <code>c · e · l · l · s</code> × 1</p>
+<button type="button" id="bpe-next" disabled>合并一步 / Merge one pair</button>
+<button type="button" id="bpe-reset" disabled>重置 / Reset</button>
+</div><div class="demo" id="token-sandbox"><h3>换一段文字试试 <span lang="en">Try a different input</span></h3>
 <label for="sandbox-text">输入文本 / Text</label>
 <input id="sandbox-text" type="text" maxlength="100" value="The cell" disabled>
 <p class="note">本实验使用固定的小词表。按当前位置匹配最长词片段，匹配不到就按 Unicode 字符拆分。␠ 表示空格。<span lang="en">This toy tokenizer uses longest matching vocabulary pieces, then falls back to individual Unicode code points. ␠ marks a space.</span></p>
 <div id="sandbox-pieces" aria-live="polite"><span class="tag">The · 17</span><span class="tag">␠cell · 42</span></div>
 <p id="sandbox-count">2 tokens</p></div></div></section>
-<section class="section" id="embedding"><div class="number">02</div><div><h2>嵌入 <span>Embeddings</span></h2><p>模型用 token ID 查找可学习的向量，并引入位置信息，使同一组 token 的不同排列可以被区分。向量随后经过多层 Transformer，逐渐带上上下文信息。</p><p class="en">For the running example “The cell”, each token ID selects a learned vector. Positional information makes order available; Transformer layers then build contextual representations.</p><div class="formula">token ID → embedding vector + positional information → contextual vector</div></div></section>
+<section class="section" id="embedding"><div class="number">02</div><div><h2>嵌入 <span>Embeddings</span></h2><p>模型用 token ID 查找可学习的向量，并引入位置信息，使同一组 token 的不同排列可以被区分。向量随后经过多层 Transformer，逐渐带上上下文信息。</p><p class="en">For the running example “The cell”, each token ID selects a learned vector. Positional information makes order available; Transformer layers then build contextual representations.</p><div class="formula">token ID → embedding vector + positional information → contextual vector</div><div class="example" id="embed-lookup">
+<h3>从编号查到向量 / Look up the vector</h3>
+<p>分词得到 <code>␠cell</code>，示意词表给出 ID 42。用 42 取嵌入矩阵的一行，得到向量 <code>[−0.15, 0.75, 0.12]</code>。</p>
+<p class="en">Token 42 selects row 42 in the toy embedding table. The ID is a lookup index. Differences between IDs do not measure differences in meaning.</p>
+<a href="#quick-lab">在实验台切换 token / Switch tokens in the lab</a>
+</div></div></section>
 <section class="section" id="attention"><div class="number">03</div><div><h2>注意力 <span>Attention</span></h2><p>每个位置产生查询（Q）、键（K）和值（V）。查询与键计算相关性，softmax 将分数变为权重，再对值加权求和。因果掩码使当前位置只能看到自己和之前的位置。</p><p class="en">Queries compare with keys to produce weights; values are combined using those weights. A causal mask prevents looking at future tokens.</p><div class="example"><b>手算：cell 能看到什么？ / Work through one query</b><p>用一个二维注意力头，令 q(cell) = [1, 1]，k(The) = [0, 0]，k(cell) = [1.2, 0]。点积是 [0, 1.2]；除以 √2 后得到 [0, 0.849]，softmax 给出约 [0.30, 0.70]。预测 divides 时，因果掩码使其权重为 0。</p><p class="en">For the cell query, divide the dot products [0, 1.2] by √2, then apply softmax to get approximately [0.30, 0.70]. The future target divides has zero weight.</p><p>若 V(The) = [1, 0]、V(cell) = [0, 1]，输出就是 0.30 × [1, 0] + 0.70 × [0, 1] ≈ [0.30, 0.70]。The output is the weighted sum of the two value vectors. 数值为教学示意 / Toy values.</p></div><div class="formula">Attention(Q, K, V) = softmax(QKᵀ / √dₖ + mask) V</div><div class="example"><b>因果注意力示例 / Causal attention example</b><div class="tablewrap"><table><thead><tr><th>当前 token</th><th>The</th><th>cell</th><th>divides</th></tr></thead><tbody><tr><th>The</th><td>100%</td><td class="mask">—</td><td class="mask">—</td></tr><tr><th>cell</th><td>30%</td><td>70%</td><td class="mask">—</td></tr><tr><th>divides</th><td>10%</td><td class="strong">65%</td><td>25%</td></tr></tbody><caption>虚构权重仅用于解释；“—”表示被掩码遮挡。Illustrative weights; dashes indicate masked future positions.</caption></table></div></div><div class="demo" id="arc-lab">
 <h3>点一个 token，看注意力连到哪里 <span lang="en">Explore causal attention</span></h3>
 <p>连线越粗，权重越大。选中 “it” 可以观察它给前文 “cell” 分配的示意权重。<br><span lang="en">Thicker arcs mean larger weights. Select “it” to inspect its illustrative weight on “cell”.</span></p>
@@ -213,6 +227,47 @@
 
   draw();
   new ResizeObserver(draw).observe(tokens);
+})();
+</script><script>
+(() => {
+  const state = document.getElementById('bpe-state');
+  const next = document.getElementById('bpe-next');
+  const reset = document.getElementById('bpe-reset');
+  const start = () => [Array.from('cell'), Array.from('cells')];
+  const frequencies = [2, 1];
+  let corpus = start();
+  const show = note => {
+    state.textContent = (note ? note + ' ｜ ' : '') + corpus.map((word, i) =>
+      word.join(' · ') + ' × ' + frequencies[i]).join(' ｜ ');
+    next.disabled = corpus.every(word => word.length < 2);
+  };
+  next.addEventListener('click', () => {
+    const counts = new Map();
+    corpus.forEach((word, i) => {
+      word.slice(0, -1).forEach((token, j) => {
+        const pair = JSON.stringify([token, word[j + 1]]);
+        counts.set(pair, (counts.get(pair) || 0) + frequencies[i]);
+      });
+    });
+    const [pair, count] = [...counts].sort((a,b) => b[1] - a[1])[0];
+    const [left,right] = JSON.parse(pair);
+    corpus = corpus.map(word => {
+      const merged = [];
+      for (let i=0; i<word.length; i++) {
+        if (word[i] === left && word[i + 1] === right) {
+          merged.push(left + right);
+          i++;
+        } else {
+          merged.push(word[i]);
+        }
+      }
+      return merged;
+    });
+    show(left + ' + ' + right + ' → ' + left + right + '（频次 / count: ' + count + '）');
+  });
+  reset.addEventListener('click', () => { corpus = start(); show(''); });
+  reset.disabled = false;
+  show('');
 })();
 </script></body></html>
 
