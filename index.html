@@ -10,7 +10,7 @@
 .block-flow>div{background:#fff;color:#172528;border:1px solid #c8e0de;border-radius:.7rem;padding:.8rem}
 @media(max-width:800px){.block-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){.block-flow{grid-template-columns:1fr}}
-</style></head><body><header><div class="wrap"><div class="top"><div class="brand">语言模型导论 · COURSEWORK</div><a href="#sources">参考资料 / References</a></div><div class="hero"><div><div class="eyebrow">A BILINGUAL GUIDE TO TRANSFORMERS</div><h1>语言模型如何工作<br><em>How language models work</em></h1><p>给定一段文字，语言模型怎样预测并选出下一个 token？以 “The cell” 为例，依次理解分词、嵌入、注意力、前馈模块、训练目标和采样。<br><span lang="en">Follow “The cell” through tokenisation, embeddings, attention, the feed-forward block, the training objective and sampling.</span></p></div><div class="identity"><div class="label">STUDENT INFORMATION</div><p>姓名：刘厚孚</p><p>学号：D260100083</p><small>Bioinformatics homework · 生物信息学作业</small></div></div></div></header><div class="pipeline"><div class="wrap flow"><span>文本 Text</span><i>→</i><span>分词 Tokens</span><i>→</i><span>向量 Embeddings</span><i>→</i><span>Transformer</span><i>→</i><span>概率 Probabilities</span><i>→</i><span>采样 Sampling</span></div></div><nav class="chapter-nav" aria-label="章节导航"><div class="wrap"><a href="#quick-lab">实验台 Lab</a><a href="#tokens">分词 Tokens</a><a href="#embedding">嵌入 Embeddings</a><a href="#attention">注意力 Attention</a><a href="#ffn">前馈 FFN</a><a href="#training">训练 Training</a><a href="#sampling">采样 Sampling</a><a href="#shapes">流程 Shapes</a><a href="#quiz">自测 Quiz</a></div></nav><main class="wrap"><section class="section" id="quick-lab" aria-labelledby="quick-title">
+</style><style>.arc-scroll{overflow-x:auto}.arc-stage{min-width:470px}.arc-stage canvas{display:block;width:100%;height:155px}.arc-stage #arc-tokens{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;text-align:center}.arc-stage .mini-controls button{padding:6px 3px;margin:0}.arc-stage .arc-masked{background:#eef0f1;color:#53636c;border-style:dashed}</style></head><body><header><div class="wrap"><div class="top"><div class="brand">语言模型导论 · COURSEWORK</div><a href="#sources">参考资料 / References</a></div><div class="hero"><div><div class="eyebrow">A BILINGUAL GUIDE TO TRANSFORMERS</div><h1>语言模型如何工作<br><em>How language models work</em></h1><p>给定一段文字，语言模型怎样预测并选出下一个 token？以 “The cell” 为例，依次理解分词、嵌入、注意力、前馈模块、训练目标和采样。<br><span lang="en">Follow “The cell” through tokenisation, embeddings, attention, the feed-forward block, the training objective and sampling.</span></p></div><div class="identity"><div class="label">STUDENT INFORMATION</div><p>姓名：刘厚孚</p><p>学号：D260100083</p><small>Bioinformatics homework · 生物信息学作业</small></div></div></div></header><div class="pipeline"><div class="wrap flow"><span>文本 Text</span><i>→</i><span>分词 Tokens</span><i>→</i><span>向量 Embeddings</span><i>→</i><span>Transformer</span><i>→</i><span>概率 Probabilities</span><i>→</i><span>采样 Sampling</span></div></div><nav class="chapter-nav" aria-label="章节导航"><div class="wrap"><a href="#quick-lab">实验台 Lab</a><a href="#tokens">分词 Tokens</a><a href="#embedding">嵌入 Embeddings</a><a href="#attention">注意力 Attention</a><a href="#ffn">前馈 FFN</a><a href="#training">训练 Training</a><a href="#sampling">采样 Sampling</a><a href="#shapes">流程 Shapes</a><a href="#quiz">自测 Quiz</a></div></nav><main class="wrap"><section class="section" id="quick-lab" aria-labelledby="quick-title">
 <div><h2 id="quick-title">亲手走一遍下一 token 预测 <span>Next-token lab</span></h2>
 <p>先点一个 token 看编号和向量，再观察注意力。最后调温度并抽样，看选中的 token 如何接到句尾。</p>
 <p class="en">Inspect a token and its attention weights, then adjust the temperature and sample a continuation.</p>
@@ -39,7 +39,16 @@
 <div id="sandbox-pieces" aria-live="polite"><span class="tag">The · 17</span><span class="tag">␠cell · 42</span></div>
 <p id="sandbox-count">2 tokens</p></div></div></section>
 <section class="section" id="embedding"><div class="number">02</div><div><h2>嵌入 <span>Embeddings</span></h2><p>模型用 token ID 查找可学习的向量，并引入位置信息，使同一组 token 的不同排列可以被区分。向量随后经过多层 Transformer，逐渐带上上下文信息。</p><p class="en">For the running example “The cell”, each token ID selects a learned vector. Positional information makes order available; Transformer layers then build contextual representations.</p><div class="formula">token ID → embedding vector + positional information → contextual vector</div></div></section>
-<section class="section" id="attention"><div class="number">03</div><div><h2>注意力 <span>Attention</span></h2><p>每个位置产生查询（Q）、键（K）和值（V）。查询与键计算相关性，softmax 将分数变为权重，再对值加权求和。因果掩码使当前位置只能看到自己和之前的位置。</p><p class="en">Queries compare with keys to produce weights; values are combined using those weights. A causal mask prevents looking at future tokens.</p><div class="example"><b>手算：cell 能看到什么？ / Work through one query</b><p>用一个二维注意力头，令 q(cell) = [1, 1]，k(The) = [0, 0]，k(cell) = [1.2, 0]。点积是 [0, 1.2]；除以 √2 后得到 [0, 0.849]，softmax 给出约 [0.30, 0.70]。预测 divides 时，因果掩码使其权重为 0。</p><p class="en">For the cell query, divide the dot products [0, 1.2] by √2, then apply softmax to get approximately [0.30, 0.70]. The future target divides has zero weight.</p><p>若 V(The) = [1, 0]、V(cell) = [0, 1]，输出就是 0.30 × [1, 0] + 0.70 × [0, 1] ≈ [0.30, 0.70]。The output is the weighted sum of the two value vectors. 数值为教学示意 / Toy values.</p></div><div class="formula">Attention(Q, K, V) = softmax(QKᵀ / √dₖ + mask) V</div><div class="example"><b>因果注意力示例 / Causal attention example</b><div class="tablewrap"><table><thead><tr><th>当前 token</th><th>The</th><th>cell</th><th>divides</th></tr></thead><tbody><tr><th>The</th><td>100%</td><td class="mask">—</td><td class="mask">—</td></tr><tr><th>cell</th><td>30%</td><td>70%</td><td class="mask">—</td></tr><tr><th>divides</th><td>10%</td><td class="strong">65%</td><td>25%</td></tr></tbody><caption>虚构权重仅用于解释；“—”表示被掩码遮挡。Illustrative weights; dashes indicate masked future positions.</caption></table></div></div><div class="demo" id="attention-view"><h3>换一个查询位置 <span lang="en">Change the query position</span></h3>
+<section class="section" id="attention"><div class="number">03</div><div><h2>注意力 <span>Attention</span></h2><p>每个位置产生查询（Q）、键（K）和值（V）。查询与键计算相关性，softmax 将分数变为权重，再对值加权求和。因果掩码使当前位置只能看到自己和之前的位置。</p><p class="en">Queries compare with keys to produce weights; values are combined using those weights. A causal mask prevents looking at future tokens.</p><div class="example"><b>手算：cell 能看到什么？ / Work through one query</b><p>用一个二维注意力头，令 q(cell) = [1, 1]，k(The) = [0, 0]，k(cell) = [1.2, 0]。点积是 [0, 1.2]；除以 √2 后得到 [0, 0.849]，softmax 给出约 [0.30, 0.70]。预测 divides 时，因果掩码使其权重为 0。</p><p class="en">For the cell query, divide the dot products [0, 1.2] by √2, then apply softmax to get approximately [0.30, 0.70]. The future target divides has zero weight.</p><p>若 V(The) = [1, 0]、V(cell) = [0, 1]，输出就是 0.30 × [1, 0] + 0.70 × [0, 1] ≈ [0.30, 0.70]。The output is the weighted sum of the two value vectors. 数值为教学示意 / Toy values.</p></div><div class="formula">Attention(Q, K, V) = softmax(QKᵀ / √dₖ + mask) V</div><div class="example"><b>因果注意力示例 / Causal attention example</b><div class="tablewrap"><table><thead><tr><th>当前 token</th><th>The</th><th>cell</th><th>divides</th></tr></thead><tbody><tr><th>The</th><td>100%</td><td class="mask">—</td><td class="mask">—</td></tr><tr><th>cell</th><td>30%</td><td>70%</td><td class="mask">—</td></tr><tr><th>divides</th><td>10%</td><td class="strong">65%</td><td>25%</td></tr></tbody><caption>虚构权重仅用于解释；“—”表示被掩码遮挡。Illustrative weights; dashes indicate masked future positions.</caption></table></div></div><div class="demo" id="arc-lab">
+<h3>点一个 token，看注意力连到哪里 <span lang="en">Explore causal attention</span></h3>
+<p>连线越粗，权重越大。选中 “it” 可以观察它给前文 “cell” 分配的示意权重。<br><span lang="en">Thicker arcs mean larger weights. Select “it” to inspect its illustrative weight on “cell”.</span></p>
+<div class="arc-scroll"><div class="arc-stage">
+<canvas id="arc-canvas" height="155" aria-hidden="true"></canvas>
+<div id="arc-tokens" class="mini-controls" aria-label="选择查询位置 / Select query position"></div>
+</div></div>
+<p class="note">图下列出同一行的权重，未来位置的权重为零。<span lang="en">Future positions are masked. Values illustrate a single attention head and are not measured model outputs.</span></p>
+<p id="arc-summary" role="status">示例：it 可以关注自己和左侧 token，但不能关注右侧的 grew。</p>
+</div><div class="demo" id="attention-view"><h3>换一个查询位置 <span lang="en">Change the query position</span></h3>
 <label for="attention-query">查询 / Query</label>
 <select id="attention-query" disabled><option value="0">The</option><option value="1" selected>␠cell</option></select>
 <p class="note">遮住的位置在 softmax 前被排除。<span lang="en">Future positions are excluded before softmax.</span></p>
@@ -144,6 +153,66 @@
     document.getElementById('weight-the-label').textContent = first ? '100%' : '30%';
     document.getElementById('weight-cell-label').textContent = first ? 'Masked' : '70%';
   });
+})();
+</script><script>
+(() => {
+  const words = ['The','cell','divided','because','it','grew'];
+  const rows = [[100],[30,70],[10,65,25],[9,23,48,20],[6,60,12,7,15],[4,24,13,7,30,22]];
+  const tokens = document.getElementById('arc-tokens');
+  const canvas = document.getElementById('arc-canvas');
+  const ctx = canvas.getContext('2d');
+  const summary = document.getElementById('arc-summary');
+  let selected = 4;
+  const buttons = words.map((word, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = word;
+    button.addEventListener('click', () => {
+      selected = index;
+      draw();
+    });
+    tokens.append(button);
+    return button;
+  });
+
+  function draw() {
+    const width = tokens.clientWidth;
+    const height = 155;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    ctx.scale(ratio, ratio);
+    const left = tokens.getBoundingClientRect().left;
+    const x = buttons.map(button => button.getBoundingClientRect().left - left + button.offsetWidth / 2);
+    const y = 140;
+    const weights = rows[selected];
+    buttons.forEach((button, index) => {
+      button.setAttribute('aria-pressed', String(index === selected));
+      button.classList.toggle('arc-masked', index > selected);
+    });
+    weights.forEach((weight, index) => {
+      ctx.strokeStyle = '#087967';
+      ctx.lineWidth = 1.5 + weight / 11;
+      ctx.beginPath();
+      ctx.moveTo(x[selected], y);
+      if (index === selected) {
+        ctx.bezierCurveTo(x[index] - 26, y - 35, x[index] + 26, y - 35, x[index], y);
+      } else {
+        const peak = y - 30 - 18 * (selected - index);
+        ctx.quadraticCurveTo((x[selected] + x[index]) / 2, peak, x[index], y);
+      }
+      ctx.stroke();
+    });
+    ctx.fillStyle = '#ed9c3c';
+    ctx.beginPath();
+    ctx.arc(x[selected], y, 6, 0, 2 * Math.PI);
+    ctx.fill();
+    const details = words.map((word, index) => word + ' ' + (index > selected ? '屏蔽 / masked' : weights[index] + '%'));
+    summary.textContent = '查询 / Query: ' + words[selected] + ' | ' + details.join(' · ');
+  }
+
+  draw();
+  new ResizeObserver(draw).observe(tokens);
 })();
 </script></body></html>
 
